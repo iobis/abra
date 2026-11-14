@@ -4,3 +4,5 @@ r-package/R/draft
 internal/
 widgets/node_modules/
 dataset_info.parquet
+dashboard/static/eov-med/
+dev/full-example/reports/

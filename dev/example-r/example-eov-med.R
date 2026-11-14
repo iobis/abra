@@ -125,13 +125,88 @@ map_metric(results$fishes$records_by_cell, "n_species", "Fishes: observed number
 # Observed richness follows sampling effort: read it together with the number of
 # records, and with how unevenly the records are spread over the cells
 map_metric(results$corals$records_by_cell, "n_records", "Corals: number of records")
-results$corals$cell_histogram
-results$corals$cell_evenness
+map_metric(results$seagrass$records_by_cell, "n_records", "Seagrass: number of records")
+map_metric(results$fishes$records_by_cell, "n_records", "Fishes: number of records")
+
+# Number of cells in each class of number of records
+cell_hist <- combine(results, "cell_histogram") |>
+    mutate(bin = factor(bin, levels = c("1", "100", "1,000", "10,000", ">10,000")))
+
+ggplot(cell_hist, aes(bin, cells, fill = eov)) +
+    geom_col(position = "dodge") +
+    labs(
+        x = "Records per cell (up to)", y = "Cells",
+        title = "Distribution of the records across cells", fill = NULL
+    ) +
+    theme_light()
+
+# Evenness of the records across cells (0 = concentrated, 1 = evenly spread)
+cell_even <- combine(results, "cell_evenness")
+cell_even
+
+ggplot(cell_even, aes(eov, shannon_entropy, fill = eov)) +
+    geom_col(show.legend = FALSE) +
+    ylim(0, 1) +
+    labs(x = NULL, y = "Pielou's evenness", title = "Evenness of records across cells") +
+    theme_light()
 
 # Information metrics ---------------------------------------------------------
 # Unique combinations of cell and taxon (phylum by default, see
 # `set_taxonomic_level()`) instead of records
-results$corals$year_information
-results$corals$publication_information
+year_info <- combine(results, "year_information")
+pub_info <- combine(results, "publication_information")
+
+# Year information (YI): information by year of observation
+ggplot(year_info, aes(year, i_p, color = eov)) +
+    geom_line() +
+    labs(
+        x = NULL, y = "Unique cell-taxon combinations", color = NULL,
+        title = "Year information (by observation year)"
+    ) +
+    theme_light()
+
+# Publication information (PI): information by year of publication of the datasets
+ggplot(pub_info, aes(year, i_p, color = eov)) +
+    geom_line() +
+    labs(
+        x = NULL, y = "Unique cell-year-taxon combinations", color = NULL,
+        title = "Publication information (by publication year)"
+    ) +
+    theme_light()
+
+# Number of cells covered each year
+ggplot(year_info, aes(year, n_cells, color = eov)) +
+    geom_line() +
+    labs(x = NULL, y = "Cells", color = NULL, title = "Cells with information by year") +
+    theme_light()
+
+# Spatial evenness of the information (coefficient of variation of the combinations
+# per cell): higher values mean the information is concentrated in fewer cells
+ggplot(year_info, aes(year, cv, color = eov)) +
+    geom_line() +
+    labs(
+        x = NULL, y = "Coefficient of variation", color = NULL,
+        title = "Spatial unevenness of the information (YI)"
+    ) +
+    theme_light()
+
+# Cumulative information over the years, for both metrics
+cumulative_info <- bind_rows(
+    mutate(year_info, metric = "Year information"),
+    mutate(pub_info, metric = "Publication information")
+) |>
+    arrange(eov, metric, year) |>
+    group_by(eov, metric) |>
+    mutate(cumulative_i_p = cumsum(i_p)) |>
+    ungroup()
+
+ggplot(cumulative_info, aes(year, cumulative_i_p, color = eov, linetype = metric)) +
+    geom_line() +
+    scale_y_log10() +
+    labs(
+        x = NULL, y = "Cumulative combinations (log)", color = NULL, linetype = NULL,
+        title = "Cumulative information"
+    ) +
+    theme_light()
 
 disconnect(con)
