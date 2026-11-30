@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import Icon from './Icon.svelte';
+	import Icon, { type IconName } from './Icon.svelte';
 
 	const sections = [
 		{ route: '/', icon: 'study-area', label: 'Study area' },
@@ -9,10 +9,14 @@
 		{ route: '/results', icon: 'analysis', label: 'Results' }
 	] as const;
 
-	const isActive = (route: string) => page.route.id === route;
+	type Route = '/' | '/settings' | '/results' | '/config' | '/help';
+
+	// the report is a view of the results
+	const isActive = (route: Route) =>
+		page.route.id === route || (route === '/results' && page.route.id === '/report');
 </script>
 
-{#snippet link(route: '/' | '/settings' | '/results' | '/config', icon: 'study-area' | 'settings' | 'analysis' | 'file', label: string)}
+{#snippet link(route: Route, icon: IconName, label: string)}
 	<a
 		class={['icon-rail-button', { active: isActive(route) }]}
 		href={resolve(route)}
@@ -32,6 +36,7 @@
 	</div>
 	<div class="group">
 		{@render link('/config', 'file', 'Configuration file')}
+		{@render link('/help', 'help', 'Help')}
 	</div>
 </nav>
 

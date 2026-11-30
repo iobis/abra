@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { extractGeometry } from '$lib/analysis/area';
+	import { parseArea } from '$lib/analysis/area';
 	import AreaMap from '$lib/components/AreaMap.svelte';
 	import RunPanel from '$lib/components/RunPanel.svelte';
 	import WorkspaceLayout from '$lib/components/WorkspaceLayout.svelte';
@@ -30,17 +30,13 @@
 	let textError = $state('');
 	let fileError = $state('');
 
-	/** Reads a GeoJSON text into the study area, returning why it failed. */
+	/** Reads a GeoJSON or WKT text into the study area, returning why it failed. */
 	function use(source: string): string {
-		let json: unknown;
 		try {
-			json = JSON.parse(source);
-		} catch {
-			return 'That is not valid JSON.';
+			return app.setArea(parseArea(source)) ?? '';
+		} catch (error) {
+			return error instanceof Error ? error.message : String(error);
 		}
-		const geometry = extractGeometry(json);
-		if (!geometry) return 'No Polygon or MultiPolygon was found.';
-		return app.setArea(geometry) ?? '';
 	}
 
 	async function readFile(event: Event) {
@@ -83,19 +79,36 @@
 		</section>
 
 		<section class="card">
-			<h2>GeoJSON</h2>
+			<h2>File or text</h2>
+			<p class="formats">
+				Accepted formats, for a <strong>Polygon</strong> or <strong>MultiPolygon</strong> in
+				longitude and latitude (WGS 84):
+			</p>
+			<ul class="formats">
+				<li><strong>GeoJSON</strong> (<code>.geojson</code>, <code>.json</code>)</li>
+				<li><strong>WKT</strong> (<code>.wkt</code>, <code>.txt</code>)</li>
+			</ul>
+			<p class="muted small">
+				Shapefiles, GeoPackage and other formats have to be converted first. See the
+				<a href="{resolve('/help')}#study-area">help</a>.
+			</p>
+
 			<label class="field">
-				File with a Polygon or MultiPolygon (WGS 84)
-				<input type="file" accept=".geojson,.json,application/geo+json" onchange={readFile} />
+				Upload a file
+				<input
+					type="file"
+					accept=".geojson,.json,.wkt,.txt,application/geo+json,application/json,text/plain"
+					onchange={readFile}
+				/>
 			</label>
 			{#if fileError}<p class="error-text" role="alert">{fileError}</p>{/if}
 
 			<label class="field paste">
-				Or paste it
+				Or paste GeoJSON or WKT
 				<textarea
-					rows="4"
+					rows="5"
 					bind:value={text}
-					placeholder={'{"type": "Polygon", "coordinates": [[[2.2, 51], [3.4, 51], …]]}'}
+					placeholder={'POLYGON ((2.2 51, 3.4 51, 3.4 51.9, 2.2 51.9, 2.2 51))\n\nor\n\n{"type": "Polygon", "coordinates": [[[2.2, 51], [3.4, 51], [3.4, 51.9], [2.2, 51]]]}'}
 				></textarea>
 			</label>
 			<button class="button secondary" disabled={!text.trim()} onclick={() => (textError = use(text))}>
@@ -129,5 +142,10 @@
 
 	.paste {
 		margin: 14px 0 8px;
+	}
+
+	.formats {
+		font-size: 13px;
+		margin: 0 0 6px;
 	}
 </style>

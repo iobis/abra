@@ -1,10 +1,22 @@
 <script lang="ts">
 	import type { Row } from '$lib/analysis/types';
 
-	let { rows }: { rows: Row[] } = $props();
+	let {
+		rows,
+		only,
+		limit = 200,
+		print = false
+	}: {
+		rows: Row[];
+		/** The columns to show (default: all). */
+		only?: string[];
+		/** The number of rows shown. */
+		limit?: number;
+		/** For the report: no scrolling, and long texts wrap. */
+		print?: boolean;
+	} = $props();
 
-	const LIMIT = 200;
-	const columns = $derived(rows.length ? Object.keys(rows[0]) : []);
+	const columns = $derived(only ?? (rows.length ? Object.keys(rows[0]) : []));
 
 	// years are written without a thousands separator
 	function show(column: string, value: Row[string]) {
@@ -14,29 +26,30 @@
 	}
 </script>
 
-<div class="table-wrap">
+<div class={['table-wrap', { print }]}>
 	<table>
 		<thead>
 			<tr>
 				{#each columns as column (column)}
-					<th>{column}</th>
+					<!-- in the report, names with spaces can be written on two lines -->
+					<th>{print ? column.replaceAll('_', ' ') : column}</th>
 				{/each}
 			</tr>
 		</thead>
 		<tbody>
-			{#each rows.slice(0, LIMIT) as row, i (i)}
+			{#each rows.slice(0, limit) as row, i (i)}
 				<tr>
 					{#each columns as column (column)}
-						<td>{show(column, row[column])}</td>
+						<td class={{ number: typeof row[column] === 'number' }}>{show(column, row[column])}</td>
 					{/each}
 				</tr>
 			{/each}
 		</tbody>
 	</table>
 </div>
-{#if rows.length > LIMIT}
+{#if rows.length > limit}
 	<p class="muted small">
-		Showing {LIMIT} of {rows.length.toLocaleString('en')} rows. Export the CSV for the rest.
+		Showing {limit} of {rows.length.toLocaleString('en')} rows. Export the CSV for the rest.
 	</p>
 {/if}
 
@@ -67,5 +80,36 @@
 		position: sticky;
 		top: 0;
 		background: var(--color-bg-chrome);
+	}
+
+	.print {
+		max-height: none;
+		overflow: visible;
+		border: none;
+	}
+
+	.print table {
+		font-size: 10px;
+	}
+
+	.print th,
+	.print td {
+		position: static;
+		padding: 3px 6px;
+		white-space: normal;
+		overflow-wrap: break-word;
+	}
+
+	/* numbers are never split */
+	.print td.number {
+		white-space: nowrap;
+	}
+
+	.print th {
+		vertical-align: bottom;
+	}
+
+	.print tr {
+		break-inside: avoid;
 	}
 </style>

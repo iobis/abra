@@ -20,7 +20,10 @@
 
 <div class="shell">
 	<header class="topbar">
-		<a class="site-title" href={resolve('/')}>OBIS abra</a>
+		<div class="title">
+			<a class="site-title" href={resolve('/')}>OBIS abra</a>
+			<span class="prototype">prototype</span>
+		</div>
 		<span class="muted small">{app.config.name || 'Biodiversity metrics for an area'}</span>
 	</header>
 
@@ -52,10 +55,28 @@
 		background: var(--color-bg-chrome);
 	}
 
+	.title {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
 	.site-title {
 		font-weight: 600;
 		color: var(--color-text);
 		text-decoration: none;
+	}
+
+	.prototype {
+		font-size: 11px;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: var(--color-danger);
+		border: 1px solid var(--color-danger);
+		border-radius: 4px;
+		padding: 0 6px;
+		line-height: 18px;
 	}
 
 	.body {

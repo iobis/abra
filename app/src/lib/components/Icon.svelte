@@ -1,13 +1,16 @@
-<script lang="ts">
+<script lang="ts" module>
 	export type IconName =
 		| 'study-area'
 		| 'settings'
 		| 'analysis'
 		| 'file'
+		| 'help'
 		| 'chevron-left'
 		| 'chevron-right'
 		| 'panel-right';
+</script>
 
+<script lang="ts">
 	let { name, size = 18 }: { name: IconName; size?: number } = $props();
 </script>
 
@@ -39,6 +42,10 @@
 	{:else if name === 'file'}
 		<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z" />
 		<path d="M14 3v5h5M9 13h6M9 17h6" />
+	{:else if name === 'help'}
+		<circle cx="12" cy="12" r="9" />
+		<path d="M9.2 9.2a2.8 2.8 0 0 1 5.5.9c0 1.9-2.7 2.5-2.7 4" />
+		<path d="M12 17.5h.01" />
 	{:else if name === 'chevron-left'}
 		<path d="M15 18l-6-6 6-6" />
 	{:else if name === 'chevron-right'}

@@ -198,3 +198,40 @@ label.field {
 figure {
 	margin: 0;
 }
+
+/* Printing the report (see routes/report): only the document, over as many pages as needed */
+@page {
+	size: A4;
+	margin: 12mm 10mm 16mm;
+
+	@bottom-center {
+		content: "OBIS abra prototype · Experimental: don't use the results.";
+		font-size: 8pt;
+		color: #b3543f;
+	}
+}
+
+@media print {
+	html,
+	body {
+		height: auto !important;
+	}
+
+	body {
+		print-color-adjust: exact;
+		-webkit-print-color-adjust: exact;
+	}
+
+	.shell,
+	.body {
+		display: block !important;
+		height: auto !important;
+	}
+
+	.topbar,
+	.icon-rail,
+	.app-footer,
+	.no-print {
+		display: none !important;
+	}
+}

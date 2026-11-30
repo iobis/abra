@@ -9,11 +9,11 @@ Built with SvelteKit (Svelte 5).
 
 ## Data
 
-The app reads the output of [`condense-export.R`](../condense-export.R):
+The app reads the output of [`condense-export.R`](../dev/condense-export.R):
 
 ```sh
 # from the root of the repository
-Rscript condense-export.R
+Rscript dev/condense-export.R
 ```
 
 ```
@@ -28,7 +28,7 @@ running only the step that creates these files:
 
 ```sh
 OBIS_AGGREGATE=false OBIS_STAGING=/path/to/existing OBIS_CONDENSED=/path/to/data \
-  Rscript condense-export.R
+  Rscript dev/condense-export.R
 ```
 
 `datasets.parquet` comes from the OBIS API. Without it, the publication metrics are not
@@ -83,10 +83,18 @@ The browser also downloads the Parquet extension of DuckDB from
 
 ## Use
 
-1. **Study area**: draw a rectangle or a polygon, or give a GeoJSON (Multi)Polygon.
+1. **Study area**: draw a rectangle or a polygon, or give a (Multi)Polygon as GeoJSON
+   (`.geojson`, `.json`) or WKT (`.wkt`, `.txt`), in WGS 84.
 2. **Settings**: cells of the results, taxa, period, depth, datasets and metrics.
-3. **Run analysis**, then explore and export the results (CSV).
+3. **Run analysis**, then explore and export the results (CSV), or create a PDF report
+   (saved with the print dialog of the browser).
 4. **Configuration file**: download the settings to use them again, or upload them.
+
+The help button explains all of this in the app. Its text is in
+`src/routes/help/+page.svelte` and has to follow changes of the settings and metrics.
+
+The app is marked as a **prototype**, with a warning in the footer and in the reports
+(`src/lib/prototype.ts`; the footer of the printed pages is in `src/app.css`).
 
 Areas above the limits are not run in the browser. The app offers an R script instead,
 which downloads the same files and computes the same metrics (it needs the packages
@@ -128,7 +136,7 @@ The metrics are those of the package, computed from aggregated records:
 ```
 src/lib/analysis/   no interface: configuration, area, queries (SQL), run, R script
 src/lib/components/ maps, charts, tables and the workspace layout
-src/routes/         study area, settings, results, configuration file
+src/routes/         study area, settings, results, report, configuration file, help
 ```
 
 The SQL in `src/lib/analysis/queries.ts` follows the one of the package

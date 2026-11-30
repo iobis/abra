@@ -1,23 +1,14 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { MAX_RESOLUTION, MIN_RESOLUTION } from '$lib/analysis/config';
 	import { INDICATORS } from '$lib/analysis/indicators';
 	import { INDICATOR_IDS, RANKS, type IndicatorId } from '$lib/analysis/types';
 	import RunPanel from '$lib/components/RunPanel.svelte';
 	import SidebarNav from '$lib/components/SidebarNav.svelte';
 	import WorkspaceLayout from '$lib/components/WorkspaceLayout.svelte';
+	import { CELL_SIZE } from '$lib/cell-size';
 	import { app } from '$lib/state.svelte';
 
-	// Approximate average area of a cell
-	const CELL_SIZE: Record<number, string> = {
-		2: '87,000 km²',
-		3: '12,000 km²',
-		4: '1,800 km²',
-		5: '250 km²',
-		6: '36 km²',
-		7: '5 km²',
-		8: '0.7 km²',
-		9: '0.1 km²'
-	};
 	const resolutions = Array.from(
 		{ length: MAX_RESOLUTION - MIN_RESOLUTION + 1 },
 		(_, i) => i + MIN_RESOLUTION
@@ -89,7 +80,10 @@
 	<div class="page">
 		<header>
 			<h1>Settings</h1>
-			<p class="muted">Empty fields do not filter anything.</p>
+			<p class="muted">
+				Empty fields do not filter anything. Each setting is explained in the
+				<a href="{resolve('/help')}#settings">help</a>.
+			</p>
 		</header>
 
 		<section class="card" id="general">
