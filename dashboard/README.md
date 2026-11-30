@@ -73,14 +73,20 @@ the whole open data takes a while for a large area.
 
 ## 3. Publish it on GitHub Pages
 
-The workflow [`.github/workflows/deploy-dashboard.yml`](../.github/workflows/deploy-dashboard.yml)
-builds the dashboard and publishes it. To use it:
+[`deploy-dashboard.example.yml`](deploy-dashboard.example.yml) is an example of a
+workflow that builds the dashboard and publishes it. It is not in use in this
+repository, which publishes [the app](../app/) on GitHub Pages instead. To use it in
+your own repository:
 
-1. Put your repository on GitHub and push your changes (including the files in
-   `static/data`).
+1. Put your repository on GitHub and copy the file to
+   `.github/workflows/deploy-dashboard.yml`.
 2. On GitHub, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
-3. Push to `main` (or run the workflow from the **Actions** tab). A minute later
-   the dashboard is at `https://<your-user>.github.io/<repository>/`.
+3. Push your changes (including the files in `static/data`) to `main`, or run the
+   workflow from the **Actions** tab. A minute later the dashboard is at
+   `https://<your-user>.github.io/<repository>/`.
+
+A repository has a single GitHub Pages site: do not use this workflow together with
+another one publishing there.
 
 Notes:
 
@@ -89,9 +95,8 @@ Notes:
   environment variable `BASE_PATH` when building, for example
   `BASE_PATH=/dashboards/med npm run build`, or leave it empty for the root of a
   domain.
-- If you move the `dashboard` folder to the root of its own repository, move the
-  workflow to `.github/workflows/` there and delete the `working-directory` and
-  `paths` lines that mention `dashboard`.
+- If you move the `dashboard` folder to the root of its own repository, delete the
+  `working-directory` and `paths` lines of the workflow that mention `dashboard`.
 - To publish somewhere else, run `npm run build` and copy the `build` folder to
   any static web host (Netlify, an institutional server, ...).
 

@@ -16,6 +16,7 @@ OBIS open data ──► abra (R package) ──► prepare-data.R ──► Par
 |---|---|
 | [`r-package/`](r-package/) | The `abra` R package: chain `set_area()`, `set_period()`, `set_depth()`, `set_filters()` and `set_grid()` onto a `robisdb` connection, then run analyses (`basic_stats()`, `records_by_year()`, `publication_information()`, ...). See [`r-package/README.md`](r-package/README.md). |
 | [`dashboard/`](dashboard/) | A static web dashboard (SvelteKit) with the results of **one analysis for one area**. No server needed: it can be hosted for free on GitHub Pages. Includes `prepare-data.R`, the script that runs the analysis. See [`dashboard/README.md`](dashboard/README.md). |
+| [`app/`](app/) | A web app (SvelteKit) computing the metrics for **any area chosen by the user**, in the browser, from a condensed version of the open data made by [`condense-export.R`](condense-export.R). Published on GitHub Pages by [`deploy-app.yml`](.github/workflows/deploy-app.yml). See [`app/README.md`](app/README.md). |
 | [`quarto/`](quarto/) | A [Quarto](https://quarto.org) document that renders the same results as a PDF report. See [`quarto/README.md`](quarto/README.md). |
 | [`dev/`](dev/) | Exploratory scripts and examples; not part of the package. [`dev/example-r/`](dev/example-r/) is an analysis in R; [`dev/full-example/`](dev/full-example/) takes it all the way to a dashboard and a report for three groups of taxa. |
 | [`python-package/`](python-package/) | A Python package, planned but not started. |
@@ -104,10 +105,9 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:5173. To publish it on GitHub Pages, set **Settings →
-Pages → Source** to **GitHub Actions** and push to `main`: the workflow
-[`deploy-dashboard.yml`](.github/workflows/deploy-dashboard.yml) builds and
-publishes it. Titles, colors, the sections shown and the map style are set in
+Then open http://localhost:5173. To publish it on GitHub Pages, adapt the example
+workflow [`deploy-dashboard.example.yml`](dashboard/deploy-dashboard.example.yml)
+(not in use here). Titles, colors, the sections shown and the map style are set in
 [`dashboard/src/lib/config.ts`](dashboard/src/lib/config.ts). See
 [`dashboard/README.md`](dashboard/README.md) for details.
 

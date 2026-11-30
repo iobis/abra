@@ -1,4 +1,10 @@
+# EXAMPLE, not in use: GitHub only runs the workflows in `.github/workflows/`.
+#
 # Builds the dashboard (folder `dashboard`) and publishes it on GitHub Pages.
+#
+# To use it, copy this file to `.github/workflows/deploy-dashboard.yml`. A repository
+# has a single GitHub Pages site, so use it in a repository that publishes nothing else
+# there (this one publishes the app of the folder `app`).
 #
 # One-time setup: in the repository on GitHub, go to Settings > Pages and set
 # "Source" to "GitHub Actions". After that, every push to `main` that changes the

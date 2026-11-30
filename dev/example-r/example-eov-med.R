@@ -25,6 +25,8 @@ library(abra)
 library(ggplot2)
 library(sf)
 library(dplyr)
+library(obisrecipes)
+obis_load_fonts()
 sf_use_s2(FALSE)
 
 con <- connect_opendata_local("/Volumes/OBIS2/data/obis_data")
@@ -98,15 +100,19 @@ combine <- function(results, analysis) {
 records_year <- combine(results, "records_by_year")
 cumulative <- combine(results, "cumulative_species")
 
-ggplot(records_year, aes(date_year, n_records, color = eov)) +
-    geom_line() +
-    labs(x = NULL, y = "Records", title = "Records by year") +
-    theme_light()
+obis_add_logo(
+    ggplot(records_year, aes(date_year, n_records, color = eov)) +
+        geom_line() +
+        labs(x = NULL, y = "Records", title = "Records by year") +
+        theme_obis() 
+)
 
-ggplot(cumulative, aes(first_year, cumulative_species, color = eov)) +
-    geom_step() +
-    labs(x = NULL, y = "Cumulative species", title = "Species accumulation") +
-    theme_light()
+obis_add_logo(
+    ggplot(cumulative, aes(first_year, cumulative_species, color = eov)) +
+        geom_step() +
+        labs(x = NULL, y = "Cumulative species", title = "Species accumulation") +
+        theme_obis()
+)
 
 # Analyses by grid cell -------------------------------------------------------
 
@@ -115,7 +121,7 @@ map_metric <- function(cells, column, title) {
         geom_sf(aes(fill = .data[[column]]), color = NA) +
         scale_fill_viridis_c(trans = "log10", name = NULL) +
         labs(title = title) +
-        theme_light()
+        theme_obis()
 }
 
 map_metric(results$corals$records_by_cell, "n_species", "Corals: observed number of species")
@@ -132,23 +138,27 @@ map_metric(results$fishes$records_by_cell, "n_records", "Fishes: number of recor
 cell_hist <- combine(results, "cell_histogram") |>
     mutate(bin = factor(bin, levels = c("1", "100", "1,000", "10,000", ">10,000")))
 
-ggplot(cell_hist, aes(bin, cells, fill = eov)) +
-    geom_col(position = "dodge") +
-    labs(
-        x = "Records per cell (up to)", y = "Cells",
-        title = "Distribution of the records across cells", fill = NULL
-    ) +
-    theme_light()
+obis_add_logo(
+    ggplot(cell_hist, aes(bin, cells, fill = eov)) +
+        geom_col(position = "dodge") +
+        labs(
+            x = "Records per cell (up to)", y = "Cells",
+            title = "Distribution of the records across cells", fill = NULL
+        ) +
+        theme_obis()
+)
 
 # Evenness of the records across cells (0 = concentrated, 1 = evenly spread)
 cell_even <- combine(results, "cell_evenness")
 cell_even
 
-ggplot(cell_even, aes(eov, shannon_entropy, fill = eov)) +
-    geom_col(show.legend = FALSE) +
-    ylim(0, 1) +
-    labs(x = NULL, y = "Pielou's evenness", title = "Evenness of records across cells") +
-    theme_light()
+obis_add_logo(
+    ggplot(cell_even, aes(eov, shannon_entropy, fill = eov)) +
+        geom_col(show.legend = FALSE) +
+        ylim(0, 1) +
+        labs(x = NULL, y = "Pielou's evenness", title = "Evenness of records across cells") +
+        theme_obis()
+)
 
 # Information metrics ---------------------------------------------------------
 # Unique combinations of cell and taxon (phylum by default, see
@@ -163,7 +173,7 @@ ggplot(year_info, aes(year, i_p, color = eov)) +
         x = NULL, y = "Unique cell-taxon combinations", color = NULL,
         title = "Year information (by observation year)"
     ) +
-    theme_light()
+    theme_obis()
 
 # Publication information (PI): information by year of publication of the datasets
 ggplot(pub_info, aes(year, i_p, color = eov)) +
@@ -172,13 +182,13 @@ ggplot(pub_info, aes(year, i_p, color = eov)) +
         x = NULL, y = "Unique cell-year-taxon combinations", color = NULL,
         title = "Publication information (by publication year)"
     ) +
-    theme_light()
+    theme_obis()
 
 # Number of cells covered each year
 ggplot(year_info, aes(year, n_cells, color = eov)) +
     geom_line() +
     labs(x = NULL, y = "Cells", color = NULL, title = "Cells with information by year") +
-    theme_light()
+    theme_obis()
 
 # Spatial evenness of the information (coefficient of variation of the combinations
 # per cell): higher values mean the information is concentrated in fewer cells
@@ -188,25 +198,24 @@ ggplot(year_info, aes(year, cv, color = eov)) +
         x = NULL, y = "Coefficient of variation", color = NULL,
         title = "Spatial unevenness of the information (YI)"
     ) +
-    theme_light()
+    theme_obis()
 
-# Cumulative information over the years, for both metrics
+# Information over the years, for both metrics
 cumulative_info <- bind_rows(
     mutate(year_info, metric = "Year information"),
     mutate(pub_info, metric = "Publication information")
 ) |>
     arrange(eov, metric, year) |>
     group_by(eov, metric) |>
-    mutate(cumulative_i_p = cumsum(i_p)) |>
     ungroup()
 
-ggplot(cumulative_info, aes(year, cumulative_i_p, color = eov, linetype = metric)) +
+ggplot(cumulative_info, aes(year, i_p, color = eov, linetype = metric)) +
     geom_line() +
     scale_y_log10() +
     labs(
-        x = NULL, y = "Cumulative combinations (log)", color = NULL, linetype = NULL,
-        title = "Cumulative information"
+        x = NULL, y = "Combinations (log)", color = NULL, linetype = NULL,
+        title = "Information"
     ) +
-    theme_light()
+    theme_obis()
 
 disconnect(con)
