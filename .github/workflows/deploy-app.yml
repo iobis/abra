@@ -58,7 +58,7 @@ jobs:
         run: npm run build
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
-          VITE_DATA_URL: ${{ vars.DATA_URL || 'https://pub-125a3a02a0ec4c3d81b43d6055b461f6.r2.dev' }}
+          VITE_DATA_URL: ${{ vars.DATA_URL || 'https://pub-125a3a02a0ec4c3d81b43d6055b461f6.r2.dev/obis-gridded' }}
 
       - uses: actions/upload-pages-artifact@v3
         with:
